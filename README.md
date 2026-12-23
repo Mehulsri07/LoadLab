@@ -221,7 +221,3 @@ docker compose down
 ```
 
 Add `-v` to also delete Grafana's stored data.
-
-## Related
-
-- [loadlab-probe](https://github.com/Mehulsri07/loadlab-probe): a small Go service that probes the app and exports availability and latency metrics for Prometheus.
