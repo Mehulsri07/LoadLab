@@ -31,18 +31,28 @@ flowchart LR
 
 Nginx is the only container with a published port. It serves the dashboard page at `/`, proxies `/api/*` to the backend, and proxies Grafana and Prometheus under `/grafana/` and `/prometheus/`. Prometheus scrapes the backend and the host every 5 seconds.
 
-<!--
-SCREENSHOTS: uncomment this block once the images exist in docs/img/.
-Do not uncomment it with missing files, or GitHub shows broken-image icons.
+## What breaking looks like
 
-## Screenshots
+![Grafana during a stepped load test: latency stays flat, then jumps to the 5-second timeout as the backend reaches one full CPU core](docs/img/grafana-breaking-point.png)
 
-| Grafana under **high** load | Prometheus targets |
-|---|---|
-| ![Grafana dashboard during a high-intensity k6 run](docs/img/grafana-high-load.png) | ![Prometheus targets page showing all scrape jobs UP](docs/img/prometheus-targets.png) |
+One minute each at 10, 20, 30, 40 and 50 requests a second against `/api/work`, on the full Docker Compose stack. Latency stays flat until the backend runs out of CPU. Then requests pile up, hit the 5-second deadline and come back as 504s. Memory never gets near its limit.
 
-![k6 end-of-test summary](docs/img/k6-summary.png)
--->
+| Requests a second | p95, backend on its own | p95, full stack |
+|---|---|---|
+| 10 | 65 ms | 68 ms |
+| 20 | 67 ms | 66 ms |
+| 30 | 59 ms | 59 ms |
+| 40 | 57 ms | **21.8 s** |
+| 50 | **14.8 s** | **17.2 s** |
+
+Both runs were on the same laptop, one after the other, with p95 measured by k6. On its own the backend holds 40 requests a second, the same as the saved result in [`results/capacity.json`](results/capacity.json). With Nginx, Prometheus and Grafana sharing the machine, it gives way one step earlier. An earlier full-stack run, with other programs using the CPU, broke at 30. The limit depends on what else the machine is doing, so measure it where the service will run.
+
+<details>
+<summary>Prometheus targets</summary>
+
+![Prometheus targets page with the backend and Node Exporter both up](docs/img/prometheus-targets.png)
+
+</details>
 
 ## Key features
 
