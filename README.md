@@ -45,7 +45,7 @@ One minute each at 10, 20, 30, 40 and 50 requests a second against `/api/work`, 
 | 40 | 57 ms | **21.8 s** |
 | 50 | **14.8 s** | **17.2 s** |
 
-Both runs were on the same laptop, one after the other, with p95 measured by k6. On its own the backend holds 40 requests a second, the same as the saved result in [`results/capacity.json`](results/capacity.json). With Nginx, Prometheus and Grafana sharing the machine, it gives way one step earlier. An earlier full-stack run, with other programs using the CPU, broke at 30. The limit depends on what else the machine is doing, so measure it where the service will run.
+Both runs were on the same laptop, one after the other, with p95 measured by k6. On its own the backend holds 40 requests a second, the same as the saved result in [`results/capacity.json`](results/capacity.json). With Nginx, Prometheus and Grafana running alongside, it gave way one step earlier. A full-stack run the day before broke at 30, and what else the laptop was doing then wasn't recorded. The limit moves with conditions, so measure it where the service will run.
 
 <details>
 <summary>Prometheus targets</summary>
