@@ -3,940 +3,845 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LoadLab — DevOps Learning Environment</title>
+  <title>LoadLab</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" />
   <style>
     :root {
-      --bg: #0B1220;
-      --card: #111827;
-      --border: #1F2937;
-      --primary: #3B82F6;
-      --success: #22C55E;
-      --warning: #F59E0B;
-      --danger: #EF4444;
-      --text: #F9FAFB;
-      --text-muted: #9CA3AF;
-      --font: system-ui, -apple-system, sans-serif;
-      --font-mono: 'Courier New', monospace;
-      --radius: 8px;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font);
-      font-size: 1rem;
-      line-height: 1.5;
-      min-height: 100vh;
-    }
-
-    /* ───────── TOPBAR ───────── */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      height: 56px;
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 32px;
-    }
-
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .topbar-logo {
-      font-weight: 700;
-      font-size: 1.15rem;
-      color: var(--primary);
-      letter-spacing: -0.02em;
-    }
-
-    .topbar-badge {
-      background: var(--border);
-      color: var(--text-muted);
-      font-size: 0.75rem;
-      padding: 2px 10px;
-      border-radius: 9999px;
-      font-weight: 500;
-    }
-
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
-
-    .topbar-clock {
-      font-family: var(--font-mono);
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      letter-spacing: 0.05em;
-    }
-
-    .topbar-github {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--text-muted);
-      font-size: 0.82rem;
-      text-decoration: none;
-      transition: color 0.2s ease;
-    }
-
-    .topbar-github:hover {
-      color: var(--text);
-    }
-
-    .topbar-github svg {
-      width: 18px;
-      height: 18px;
-      fill: currentColor;
-      flex-shrink: 0;
-    }
-
-    /* ───────── HERO ───────── */
-    .hero {
-      padding: 64px 32px 48px;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    .hero h1 {
-      font-size: clamp(2.2rem, 5vw, 3.5rem);
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      line-height: 1.1;
-      margin-bottom: 16px;
-    }
-
-    .hero h1 .text-primary {
-      color: var(--primary);
-    }
-
-    .hero h2 {
-      font-size: clamp(1rem, 2.5vw, 1.3rem);
-      font-weight: 400;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-    }
-
-    .hero p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      max-width: 560px;
-      margin-bottom: 28px;
-    }
-
-    .badge-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .badge {
-      background: var(--border);
-      border: 1px solid var(--primary);
-      color: var(--text-muted);
-      font-size: 0.78rem;
-      padding: 4px 12px;
-      border-radius: 9999px;
-      font-weight: 500;
-      transition: color 0.2s ease, background 0.2s ease;
-    }
-
-    .badge:hover {
-      color: var(--text);
-      background: rgba(59, 130, 246, 0.1);
-    }
-
-    /* ───────── MAIN GRID ───────── */
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-      padding: 0 32px 32px;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    @media (max-width: 900px) {
-      .main-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 540px) {
-      .topbar {
-        padding: 0 16px;
-      }
-      .hero {
-        padding: 40px 16px 32px;
-      }
-      .main-grid {
-        padding: 0 16px 24px;
-      }
-      .console-section {
-        padding: 0 16px 24px !important;
-      }
-      .footer {
-        padding: 28px 16px !important;
-      }
-    }
-
-    /* ───────── CARD ───────── */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-    }
-
-    .card-title {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 20px;
-      letter-spacing: 0.01em;
-    }
-
-    /* ───────── SYSTEM STATUS CARD ───────── */
-    .status-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 0;
-    }
-
-    .status-row + .status-row {
-      border-top: 1px solid var(--border);
-    }
-
-    .status-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      animation: pulse 1.8s ease-in-out infinite;
-    }
-
-    .status-dot.online {
-      background: var(--success);
-    }
-
-    .status-dot.offline {
-      background: var(--danger);
-    }
-
-    .status-dot.checking {
-      background: var(--text-muted);
-    }
-
-    .status-name {
-      font-weight: 600;
-      font-size: 0.9rem;
-      color: var(--text);
-      flex: 1;
-    }
-
-    .status-value {
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--text-muted);
-      text-align: right;
-    }
-
-    .status-value.online  { color: var(--success); }
-    .status-value.offline { color: var(--danger); }
-
-    @keyframes pulse {
-      0%   { transform: scale(1);   opacity: 1; }
-      50%  { transform: scale(1.4); opacity: 0.5; }
-      100% { transform: scale(1);   opacity: 1; }
-    }
-
-    /* ───────── ENDPOINT TESTING CARD ───────── */
-    .endpoint-btn {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: var(--radius);
-      padding: 10px 16px;
-      cursor: pointer;
-      text-align: left;
-      transition: border-color 0.2s ease, background 0.2s ease;
-      margin-bottom: 8px;
-      font-family: var(--font);
-    }
-
-    .endpoint-btn:last-child {
-      margin-bottom: 0;
-    }
-
-    .endpoint-btn:hover:not(:disabled) {
-      border-color: var(--primary);
-      background: rgba(59, 130, 246, 0.05);
-    }
-
-    .endpoint-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-left {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .btn-label {
-      font-size: 0.88rem;
-      font-weight: 500;
-      color: var(--text);
-    }
-
-    .btn-path {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    .btn-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.82rem;
-      color: var(--primary);
-      font-weight: 500;
-      flex-shrink: 0;
-    }
-
-    .spinner {
-      width: 14px;
-      height: 14px;
-      border: 2px solid rgba(59, 130, 246, 0.3);
-      border-top-color: var(--primary);
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      display: none;
-    }
-
-    .endpoint-btn.loading .spinner {
-      display: block;
-    }
-
-    .endpoint-btn.loading .run-label {
-      display: none;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* ───────── MONITORING CARD ───────── */
-    .monitoring-cards {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .monitoring-sub-card {
-      background: #161f30;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-    }
-
-    .monitoring-icon {
-      font-size: 2rem;
-      margin-bottom: 10px;
-      display: block;
-    }
-
-    .monitoring-title {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-
-    .monitoring-desc {
-      font-size: 0.83rem;
-      color: var(--text-muted);
-      margin-bottom: 14px;
-      line-height: 1.5;
-    }
-
-    .monitoring-btn {
-      display: inline-block;
-      text-decoration: none;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 8px 16px;
-      border-radius: var(--radius);
-      font-size: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: opacity 0.2s ease;
-      font-family: var(--font);
-    }
-
-    .monitoring-btn:hover {
-      opacity: 0.85;
-    }
-
-    /* ───────── SYSTEM INFO CARD ───────── */
-    .info-list {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .info-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 11px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .info-row:last-child {
-      border-bottom: none;
-    }
-
-    .info-label {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .info-value {
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--text);
-      text-align: right;
-    }
-
-    .info-value.unavailable {
-      color: var(--danger);
-    }
-
-    #info-env {
-      text-transform: capitalize;
-    }
-
-    /* ───────── INLINE RESPONSE PANEL ───────── */
-    .endpoint-response {
-      display: none;
-      margin-top: 8px;
-      margin-bottom: 4px;
-      background: #0a0f1a;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-    }
-
-    .endpoint-response.visible {
-      display: block;
-    }
-
-    .response-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 12px;
-      background: #0f1826;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .response-label {
-      font-size: 0.72rem;
-      font-family: var(--font-mono);
-      color: var(--text-muted);
-    }
-
-    .response-label .response-ms {
-      color: var(--success);
-      margin-left: 8px;
-    }
-
-    .response-label .response-ms.slow {
-      color: var(--warning);
-    }
-
-    .response-body {
-      padding: 10px 12px;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: #60A5FA;
-      white-space: pre-wrap;
-      word-break: break-all;
-      max-height: 160px;
-      overflow-y: auto;
-      line-height: 1.5;
-    }
-
-    .response-body.error {
-      color: var(--danger);
-    }
-
-    .response-body::-webkit-scrollbar { width: 4px; }
-    .response-body::-webkit-scrollbar-track { background: transparent; }
-    .response-body::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
-
-    /* ───────── CONSOLE ───────── */
-    .console-section {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 32px 32px;
-    }
-
-    .console-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    .console-title {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .console-clear-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 0.82rem;
-      padding: 5px 14px;
-      border-radius: var(--radius);
-      cursor: pointer;
-      transition: border-color 0.2s ease, color 0.2s ease;
-      font-family: var(--font);
-    }
-
-    .console-clear-btn:hover {
-      border-color: var(--danger);
-      color: var(--danger);
-    }
-
-    #console {
-      background: #000;
-      color: var(--success);
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      line-height: 1.6;
-      padding: 16px;
-      min-height: 200px;
-      max-height: 380px;
-      overflow-y: auto;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      white-space: pre-wrap;
-      word-break: break-all;
-    }
-
-    #console::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    #console::-webkit-scrollbar-track {
-      background: #111;
-    }
-
-    #console::-webkit-scrollbar-thumb {
-      background: #333;
-      border-radius: 3px;
-    }
-
-    #console::-webkit-scrollbar-thumb:hover {
-      background: #555;
-    }
-
-    .log-line {
-      display: block;
-      margin: 0;
-    }
-
-    .log-ok    { color: var(--success); }
-    .log-error { color: var(--danger); }
-    .log-info  { color: var(--text-muted); }
-    .log-data  { color: #60A5FA; }
-
-    /* ───────── FOOTER ───────── */
-    .footer {
-      border-top: 1px solid var(--border);
-      padding: 28px 32px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.82rem;
-      line-height: 1.8;
-    }
+      color-scheme: dark;
+      --page: #131417;
+      --panel: #1c1d21;
+      --raised: #24262c;
+      --rule: #303239;
+      --baseline: #4a4d56;
+      --ink: #f2f3f5;
+      --muted: #b4b7bf;
+      --axis: #a2a6af;
+      --blue: #7fb2e5;
+      --blue-deep: #4b82b8;
+      --blue-pale: #d3e6f8;
+      --up: #4d8f7d;
+      --down: #f0674a;
+      --gap: #3a2422;
+      --alert: #ffb3a1;
+      --restart: #ffd166;
+      --health: #3aa38f;
+      --cpu: #c98500;
+      --memory: #8b7cf0;
+      --slow: #d9628f;
+      --work: #4a90e2;
+      --sans: "Hanken Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --mono: "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    body { background: var(--page); color: var(--ink); font: 0.9375rem/1.4 var(--sans); font-variant-numeric: tabular-nums; scrollbar-color: var(--baseline) transparent; }
+    a { color: #9cc6ee; text-underline-offset: 3px; }
+    a:hover { color: #fff; }
+    code { font-family: var(--mono); font-size: 0.8125rem; }
+    ul, ol { list-style: none; }
+    h1 { font-size: clamp(1.625rem, 2.6vw, 2.125rem); line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; }
+    h2 { font-size: 1.0625rem; font-weight: 600; line-height: 1.4; }
+    h3 { font-size: 0.9375rem; font-weight: 600; }
+
+    .wrap { max-width: 1480px; margin: 0 auto; padding: 0 clamp(16px, 2.6vw, 36px); }
+    .stack, .column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .row { display: flex; flex-wrap: wrap; gap: 16px; }
+    .panel { background: var(--panel); border-radius: 12px; padding: 20px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+    .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 6px 20px; }
+    .note { color: var(--muted); font-size: 0.875rem; }
+    .big { font-size: 1.625rem; line-height: 1.2; font-weight: 700; white-space: nowrap; }
+
+    /* Top bar and headline */
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding-block: 20px 12px; }
+    .logo { font-size: 1.125rem; font-weight: 700; }
+    .services { display: flex; flex-wrap: wrap; gap: 4px 20px; flex: 1; font-size: 0.875rem; }
+    .services li { display: flex; align-items: center; gap: 7px; }
+    .services [data-text] { color: var(--muted); }
+    .dot { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--muted); }
+    .online .dot { background: var(--up); border-color: var(--up); }
+    .offline .dot { background: var(--down); border-color: var(--down); border-radius: 1px; }
+    .services .offline [data-text] { color: var(--alert); font-weight: 600; }
+    .links { display: flex; gap: 18px; font-size: 0.875rem; font-weight: 500; }
+    .intro { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; padding-block: 12px 8px; }
+    .intro > div:first-child { flex: 1 1 480px; min-width: 0; }
+    .intro p { margin-top: 8px; max-width: 96ch; color: var(--muted); font-size: 1rem; }
+    .ranges { display: flex; gap: 4px; background: #1f2126; border-radius: 10px; padding: 4px; }
+    .ranges button { min-height: 44px; border: 0; border-radius: 7px; background: transparent; color: #d5d7dc; }
+    .ranges button[aria-pressed=true] { background: var(--ink); color: var(--page); }
+    .problem { background: var(--gap); color: var(--alert); padding: 12px 20px; border-radius: 12px; }
+
+    /* Buttons */
+    button { font: 600 0.875rem/1 var(--sans); color: var(--ink); background: transparent; border: 1px solid var(--baseline); border-radius: 8px; min-height: 40px; padding: 0 16px; cursor: pointer; transition: background-color 150ms ease-out; }
+    button:hover { background: var(--raised); }
+    button.primary { background: var(--blue); border-color: var(--blue); color: var(--page); }
+    button.primary:hover { background: var(--blue-pale); border-color: var(--blue-pale); }
+    button.stop { color: var(--alert); border-color: var(--down); }
+    button.stop:hover { background: var(--gap); }
+    button:disabled, button.primary:disabled { background: transparent; border-color: var(--rule); color: var(--axis); cursor: not-allowed; }
+
+    /* Load tests */
+    .load { display: flex; flex-direction: column; gap: 18px; }
+    fieldset { border: 0; min-width: 0; }
+    .sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 32px; }
+    .slider-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 36px; }
+    .slider-head label, .routes-pick legend { font-weight: 600; }
+    .slider-head output { font-size: 1.125rem; font-weight: 700; }
+    input[type=range] { display: block; width: 100%; height: 32px; margin: 0; accent-color: var(--blue); cursor: pointer; }
+    input[type=number] { width: 84px; height: 36px; padding: 0 8px; font: 700 1.125rem/1 var(--sans); text-align: right; color: var(--ink); background: var(--raised); border: 1px solid var(--axis); border-radius: 8px; }
+    .routes-pick { margin-bottom: 14px; }
+    .routes-pick div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .routes-pick label { display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 14px; background: var(--raised); border-radius: 8px; cursor: pointer; }
+    .routes-pick input { width: 17px; height: 17px; accent-color: var(--c); }
+    #controls:disabled { opacity: 0.7; }
+    #controls:disabled * { cursor: not-allowed; }
+    .go { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+    .go p { flex: 1 1 320px; }
+    .go button { min-width: 120px; min-height: 44px; }
+    .load code { color: var(--muted); overflow-wrap: anywhere; }
+    .load .result:empty { display: none; }
+    progress { width: 100%; height: 6px; appearance: none; border: 0; border-radius: 3px; overflow: hidden; background: var(--baseline); }
+    progress::-webkit-progress-bar { background: var(--baseline); }
+    progress::-webkit-progress-value { background: var(--blue); }
+    progress::-moz-progress-bar { background: var(--blue); }
+
+    /* Timeline */
+    .timeline { padding-bottom: 10px; gap: 0; }
+    .timeline svg { display: block; width: 100%; height: 22px; margin-top: 10px; background: var(--raised); }
+    .timeline input[type=range] { cursor: ew-resize; }
+    .moment { font-weight: 600; }
+    .key { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--muted); font-size: 0.875rem; }
+    .key span, .stat dt { display: flex; align-items: center; gap: 7px; }
+    .key i { width: 12px; height: 12px; border-radius: 3px; background: var(--c); }
+    .key .mark { width: 2px; border-radius: 0; }
+
+    /* Charts */
+    .main { flex: 2 1 560px; }
+    .side { flex: 1 1 340px; }
+    .side .panel { flex: 1; }
+    .third { flex: 1 1 340px; }
+    .half { flex: 1 1 440px; }
+    .stats { display: flex; flex-wrap: wrap; gap: 6px 28px; }
+    .stat dt { font-size: 0.875rem; color: var(--muted); }
+    .stat i { width: 14px; height: 3px; border-radius: 2px; background: var(--c); }
+    .routes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .routes i { width: 10px; height: 10px; border-radius: 3px; }
+    .routes dd { font-weight: 600; }
+    .chart { display: flex; gap: 10px; flex: 1; min-height: 170px; margin-top: 8px; }
+    .main .chart { min-height: 300px; margin-top: 12px; }
+    .side .chart { min-height: 116px; margin-top: 0; }
+    .scale { flex: 0 0 var(--gutter, 30px); display: flex; flex-direction: column; justify-content: space-between; margin-block: -9px; text-align: right; font-size: 0.8125rem; color: var(--axis); white-space: nowrap; }
+    .scale.rows { margin: 0; justify-content: space-around; line-height: 1; }
+    .plot { position: relative; flex: 1; min-width: 0; cursor: crosshair; touch-action: pan-y; }
+    .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    svg path { vector-effect: non-scaling-stroke; }
+    .line { fill: none; stroke: var(--c, var(--blue)); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .dots { fill: none; stroke: var(--blue); stroke-width: 7; stroke-linecap: round; }
+    .grid { fill: none; stroke: var(--rule); }
+    .base { fill: none; stroke: var(--baseline); }
+    .limit { fill: none; stroke: #ff9d86; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .limit-label { position: absolute; left: 0; top: 0; padding-right: 6px; background: var(--panel); font-size: 0.8125rem; color: var(--alert); }
+    .gaps { fill: var(--gap); }
+    .restarts { fill: none; stroke: var(--restart); stroke-width: 2; }
+    .plot .restarts { stroke-width: 1; stroke-opacity: 0.45; }
+    .cursor { fill: none; stroke: var(--ink); }
+    .times { display: flex; justify-content: space-between; margin-left: calc(var(--gutter) + 10px); font-size: 0.8125rem; color: var(--axis); }
+    .ramp { display: flex; align-items: center; gap: 8px; margin-left: calc(var(--gutter) + 10px); font-size: 0.8125rem; color: var(--axis); }
+    .ramp span { display: flex; gap: 2px; }
+    .ramp i { width: 22px; height: 10px; background: var(--c); }
+
+    /* Requests and activity */
+    .requests li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--rule); }
+    .requests code { font-size: 0.875rem; font-weight: 600; }
+    .requests p { color: var(--muted); font-size: 0.875rem; }
+    .requests button { min-width: 82px; }
+    p.result { font-size: 0.875rem; color: var(--muted); }
+    .ok, p.result.ok { color: #7fd1b5; }
+    .slow, p.result.slow { color: var(--restart); }
+    .bad, p.result.bad { color: var(--alert); font-weight: 600; }
+    .log { max-height: 400px; overflow-y: auto; border-top: 1px solid var(--rule); scrollbar-width: thin; }
+    .log > li { padding: 8px 0; border-bottom: 1px solid var(--rule); font-size: 0.875rem; }
+    .log time { color: var(--muted); margin-right: 10px; }
+    .log summary { cursor: pointer; }
+    .log pre { font: 0.8125rem/1.5 var(--mono); background: var(--page); border-radius: 8px; padding: 10px 12px; margin-top: 8px; max-height: 220px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+    footer { padding-block: 20px 32px; color: var(--muted); font-size: 0.875rem; }
+
+    @media (max-width: 560px) {
+      .panel { padding: 16px; }
+      .ranges { width: 100%; }
+      .ranges button { flex: 1; padding: 0 8px; }
+      button { min-height: 44px; }
+      .links a { padding-block: 10px; }
+      .routes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
 <body>
 
-  <!-- ───────── TOPBAR ───────── -->
-  <header class="topbar">
-    <div class="topbar-left">
-      <span class="topbar-logo">LoadLab</span>
-      <span class="topbar-badge">v1.0</span>
-    </div>
-    <div class="topbar-right">
-      <a class="topbar-github" href="https://github.com/Mehulsri07/LoadLab" target="_blank" rel="noopener" title="View source on GitHub">
-        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
-        </svg>
-        GitHub
-      </a>
-      <span class="topbar-clock" id="clock">00:00:00</span>
-    </div>
+  <header class="wrap topbar">
+    <span class="logo">LoadLab</span>
+    <ul class="services" aria-label="Service status">
+      <li id="svc-backend"><span class="dot"></span>Backend <span data-text>checking</span></li>
+      <li id="svc-prometheus"><span class="dot"></span>Prometheus <span data-text>checking</span></li>
+      <li id="svc-grafana"><span class="dot"></span>Grafana <span data-text>checking</span></li>
+    </ul>
+    <nav class="links" aria-label="Tools">
+      <a href="/grafana/" target="_blank" rel="noopener">Grafana</a>
+      <a href="/prometheus/" target="_blank" rel="noopener">Prometheus</a>
+      <a href="https://github.com/Mehulsri07/LoadLab" target="_blank" rel="noopener">GitHub</a>
+    </nav>
   </header>
 
-  <!-- ───────── HERO ───────── -->
-  <section class="hero">
-    <h1><span class="text-white">Load</span><span class="text-primary">Lab</span></h1>
-    <h2>DevOps Learning Environment</h2>
-    <p>Containerized load testing and monitoring platform running on AWS EC2.</p>
-    <div class="badge-row">
-      <span class="badge">AWS EC2</span>
-      <span class="badge">Docker</span>
-      <span class="badge">NGINX</span>
-      <span class="badge">Go</span>
-      <span class="badge">Prometheus</span>
-      <span class="badge">Grafana</span>
-      <span class="badge">k6</span>
-    </div>
-  </section>
-
-  <!-- ───────── MAIN GRID ───────── -->
-  <main class="main-grid">
-
-    <!-- System Status -->
-    <div class="card">
-      <div class="card-title">System Status</div>
-
-      <div class="status-row">
-        <div class="status-dot checking" id="dot-backend"></div>
-        <span class="status-name">Backend API</span>
-        <span class="status-value" id="status-backend">Checking...</span>
+  <main class="wrap stack">
+    <div class="intro">
+      <div>
+        <h1 id="headline" aria-live="polite">Waiting for readings</h1>
+        <p id="subline">One Go service, held to 1 CPU core and 512 MiB of memory. Start a load test and see which limit it hits first.</p>
       </div>
-
-      <div class="status-row">
-        <div class="status-dot checking" id="dot-prometheus"></div>
-        <span class="status-name">Prometheus</span>
-        <span class="status-value" id="status-prometheus">Checking...</span>
-      </div>
-
-      <div class="status-row">
-        <div class="status-dot checking" id="dot-grafana"></div>
-        <span class="status-name">Grafana</span>
-        <span class="status-value" id="status-grafana">Checking...</span>
-      </div>
+      <div class="ranges" id="ranges" role="group" aria-label="Time shown"></div>
     </div>
 
-    <!-- Endpoint Testing -->
-    <div class="card" id="endpoints">
-      <div class="card-title">Endpoint Testing</div>
+    <section class="panel" aria-labelledby="tests-title">
+      <div class="head"><h2 id="tests-title">Run a load test</h2><span class="note" id="tests-note">From the repo folder, with k6 installed</span></div>
+      <form class="load" id="load">
+        <fieldset id="controls">
+          <fieldset class="routes-pick">
+            <legend>What each user requests, picked at random</legend>
+            <div>
+              <label><input type="checkbox" name="routes" value="health" style="--c: var(--health)" checked>Health</label>
+              <label><input type="checkbox" name="routes" value="cpu" style="--c: var(--cpu)" checked>CPU</label>
+              <label><input type="checkbox" name="routes" value="memory" style="--c: var(--memory)" checked>Memory</label>
+              <label><input type="checkbox" name="routes" value="slow" style="--c: var(--slow)" checked>Slow</label>
+              <label><input type="checkbox" name="routes" value="work" style="--c: var(--work)" checked>Work</label>
+            </div>
+          </fieldset>
+          <div class="sliders">
+            <div>
+              <div class="slider-head"><label for="users">Users</label><input type="number" id="users-exact" min="1" max="500" value="50" required aria-label="Users, exact number"></div>
+              <input type="range" id="users" min="1" max="500" value="50">
+            </div>
+            <div>
+              <div class="slider-head"><label for="seconds">Run for</label><output id="seconds-out" for="seconds"></output></div>
+              <input type="range" id="seconds" min="10" max="1800" step="10" value="120">
+            </div>
+            <div>
+              <div class="slider-head"><label for="ramp">Build up over</label><output id="ramp-out" for="ramp"></output></div>
+              <input type="range" id="ramp" min="0" max="120" step="10" value="60">
+            </div>
+            <div>
+              <div class="slider-head"><label for="pause">Pause between requests</label><output id="pause-out" for="pause"></output></div>
+              <input type="range" id="pause" min="0" max="10" step="0.5" value="1">
+            </div>
+          </div>
+        </fieldset>
+        <div class="go"><p class="note" id="plan"></p><button id="run" class="primary">Run</button></div>
+        <code id="command" hidden></code>
+        <progress id="progress" aria-label="Test progress" hidden></progress>
+        <p class="result" id="test-result" role="status"></p>
+      </form>
+    </section>
 
-    </div>
+    <p class="problem" id="readings-problem" role="status" hidden></p>
 
-    <!-- Monitoring -->
-    <div class="card">
-      <div class="card-title">Monitoring</div>
-      <div class="monitoring-cards">
-
-        <div class="monitoring-sub-card">
-          <span class="monitoring-icon">📊</span>
-          <div class="monitoring-title">Grafana Dashboard</div>
-          <div class="monitoring-desc">Infrastructure metrics, request rates, and latency percentiles.</div>
-          <a class="monitoring-btn" href="/grafana/" target="_blank" rel="noopener">Open Grafana →</a>
+    <section class="panel timeline" aria-label="Timeline">
+      <div class="head">
+        <div class="moment" id="moment">Live</div>
+        <div class="key">
+          <span><i style="--c: var(--up)"></i>Answering Prometheus</span>
+          <span><i style="--c: var(--down)"></i>No answer</span>
+          <span><i class="mark" style="--c: var(--restart)"></i>Restarted</span>
         </div>
-
-        <div class="monitoring-sub-card">
-          <span class="monitoring-icon">🔭</span>
-          <div class="monitoring-title">Prometheus</div>
-          <div class="monitoring-desc">Raw metrics, PromQL queries, and time-series exploration.</div>
-          <a class="monitoring-btn" href="/prometheus/" target="_blank" rel="noopener">Open Prometheus →</a>
-        </div>
-
       </div>
-    </div>
+      <svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="When the backend answered Prometheus"><path fill="var(--up)" data-p="upPath"/><path fill="var(--down)" data-p="downPath"/><path class="restarts" data-p="restarts"/></svg>
+      <input id="scrub" type="range" min="0" step="1" aria-label="Move through the time shown">
+    </section>
 
-    <!-- System Information -->
-    <div class="card">
-      <div class="card-title">System Information</div>
-      <div class="info-list">
-
-        <div class="info-row">
-          <span class="info-label">Application</span>
-          <span class="info-value">LoadLab</span>
+    <div class="row">
+      <section class="panel main" style="--gutter: 48px">
+        <div class="head">
+          <div><h2>Response time</h2><p class="note" data-w="lat"></p></div>
+          <dl class="stats"><div class="stat"><dt><i style="--c: var(--blue-deep)"></i>Half under</dt><dd class="big" data-v="p50">–</dd></div><div class="stat"><dt><i style="--c: var(--blue)"></i>95% under</dt><dd class="big" data-v="p95">–</dd></div><div class="stat"><dt><i style="--c: var(--blue-pale)"></i>99% under</dt><dd class="big" data-v="p99">–</dd></div></dl>
         </div>
-
-        <div class="info-row">
-          <span class="info-label">Runtime</span>
-          <span class="info-value" id="info-runtime">—</span>
-        </div>
-
-        <div class="info-row">
-          <span class="info-label">Uptime</span>
-          <span class="info-value" id="info-uptime">—</span>
-        </div>
-
-        <div class="info-row">
-          <span class="info-label">Server Time</span>
-          <span class="info-value" id="info-time">—</span>
-        </div>
-
-        <div class="info-row">
-          <span class="info-label">Web Server</span>
-          <span class="info-value">NGINX</span>
-        </div>
-
-        <div class="info-row">
-          <span class="info-label">Monitoring</span>
-          <span class="info-value">Prometheus + Grafana</span>
-        </div>
-
-        <div class="info-row">
-          <span class="info-label">Load Testing</span>
-          <span class="info-value">k6</span>
-        </div>
-
-        <div class="info-row">
-          <span class="info-label">Environment</span>
-          <span class="info-value" id="info-env">—</span>
-        </div>
-
+        <div class="chart"><div class="scale" id="scale-lat" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><div class="plot">
+              <svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="Response time percentiles"><path class="gaps" data-p="gaps"/><path class="grid" d="M0 0H300M0 25H300M0 50H300M0 75H300"/><path fill="url(#fade)" data-p="p95Area"/><path class="line" style="--c: var(--blue-pale)" data-p="p99Line"/><path class="line" data-p="p95Line"/><path class="line" style="--c: var(--blue-deep)" data-p="p50Line"/><path class="base" d="M0 100H300"/><path class="restarts" data-p="restarts"/><path class="cursor" data-p="cursor"/></svg>
+            </div></div>
+        <div class="times" aria-hidden="true"><span id="t0"></span><span id="t1"></span><span id="t2"></span></div>
+        <p class="note">Red bands are moments with no reading. The backend's own timer stops counting at 5 seconds.</p>
+      </section>
+      <div class="column side">
+          <section class="panel">
+            <div class="head"><div><h2>CPU</h2><p class="note" data-w="cpu"></p></div><div class="big" data-v="cpu">–</div></div>
+            <div class="chart"><div class="plot">
+              <svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="CPU use against the 1 core limit"><path class="gaps" data-p="gaps"/><path class="limit" d="M0 20H300"/><path fill="url(#fade)" data-p="cpuArea"/><path class="dots" data-p="cpuDots"/><path class="line" data-p="cpuLine"/><path class="base" d="M0 100H300"/><path class="restarts" data-p="restarts"/><path class="cursor" data-p="cursor"/></svg><span class="limit-label">Limit: 1 core</span>
+            </div></div>
+          </section>
+          <section class="panel">
+            <div class="head"><div><h2>Memory</h2><p class="note" data-w="mem"></p></div><div class="big" data-v="mem">–</div></div>
+            <div class="chart"><div class="plot">
+              <svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="Memory use against the 512 MiB limit"><path class="gaps" data-p="gaps"/><path class="limit" d="M0 20H300"/><path fill="url(#fade)" data-p="memArea"/><path class="dots" data-p="memDots"/><path class="line" data-p="memLine"/><path class="base" d="M0 100H300"/><path class="restarts" data-p="restarts"/><path class="cursor" data-p="cursor"/></svg><span class="limit-label">Limit: 512 MiB</span>
+            </div></div>
+          </section>
       </div>
     </div>
 
+    <div class="row">
+      <section class="panel third">
+        <div class="head"><div><h2>Requests answered</h2><p class="note" data-w="rps"></p></div><div class="big" data-v="rps">–</div></div>
+        <div class="chart"><div class="scale" id="scale-rps" aria-hidden="true"><span></span><span></span><span></span></div><div class="plot">
+              <svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="Requests answered per second, stacked by route"><path class="gaps" data-p="gaps"/><path class="grid" d="M0 0H300M0 50H300"/><path fill="var(--health)" data-p="bar-health"/><path fill="var(--cpu)" data-p="bar-cpu"/><path fill="var(--memory)" data-p="bar-memory"/><path fill="var(--slow)" data-p="bar-slow"/><path fill="var(--work)" data-p="bar-work"/><path class="base" d="M0 100H300"/><path class="restarts" data-p="restarts"/><path class="cursor" data-p="cursor"/></svg>
+            </div></div>
+        <dl class="routes"><div class="stat"><dt><i style="--c: var(--health)"></i>Health</dt><dd data-v="health">–</dd></div><div class="stat"><dt><i style="--c: var(--cpu)"></i>CPU</dt><dd data-v="r-cpu">–</dd></div><div class="stat"><dt><i style="--c: var(--memory)"></i>Memory</dt><dd data-v="memory">–</dd></div><div class="stat"><dt><i style="--c: var(--slow)"></i>Slow</dt><dd data-v="slow">–</dd></div><div class="stat"><dt><i style="--c: var(--work)"></i>Work</dt><dd data-v="work">–</dd></div></dl>
+      </section>
+      <section class="panel third" style="--gutter: 62px">
+        <div><h2>Where response times landed</h2><p class="note" data-w="heat"></p></div>
+        <div class="chart"><div class="scale rows" id="buckets" aria-hidden="true"></div><div class="plot">
+              <svg viewBox="0 0 300 80" style="overflow: hidden" preserveAspectRatio="none" role="img" aria-label="Heatmap of response times"><path class="gaps" data-p="gapsHeat"/><path fill="var(--raised)" data-p="h0"/><path fill="#2c4a68" data-p="h1"/><path fill="#3f709f" data-p="h2"/><path fill="var(--blue)" data-p="h3"/><path fill="var(--blue-pale)" data-p="h4"/><path class="restarts" data-p="restarts"/><path class="cursor" data-p="cursor"/></svg>
+            </div></div>
+        <div class="ramp">None <span aria-hidden="true"><i style="--c: var(--raised)"></i><i style="--c: #2c4a68"></i><i style="--c: #3f709f"></i><i style="--c: var(--blue)"></i><i style="--c: var(--blue-pale)"></i></span> 4 a second or more</div>
+      </section>
+      <section class="panel third">
+        <div class="head"><div><h2>Goroutines</h2><p class="note" data-w="gor"></p></div><div class="big" data-v="gor">–</div></div>
+        <div class="chart"><div class="scale" id="scale-gor" aria-hidden="true"><span></span><span></span><span></span></div><div class="plot">
+              <svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="Goroutines in the backend"><path class="gaps" data-p="gaps"/><path class="grid" d="M0 0H300M0 50H300"/><path fill="url(#fade)" data-p="gorArea"/><path class="dots" data-p="gorDots"/><path class="line" data-p="gorLine"/><path class="base" d="M0 100H300"/><path class="restarts" data-p="restarts"/><path class="cursor" data-p="cursor"/></svg>
+            </div></div>
+        <p class="note">Rises with the number of requests waiting.</p>
+      </section>
+    </div>
+
+    <div class="row">
+      <section class="panel half" aria-labelledby="requests-title">
+        <h2 id="requests-title">Send one request</h2>
+        <ul class="requests" id="requests"></ul>
+      </section>
+      <section class="panel half" aria-labelledby="log-title">
+        <div class="head"><h2 id="log-title">Activity</h2><button id="clear" type="button">Clear</button></div>
+        <ol class="log" id="log" role="log" tabindex="0" aria-labelledby="log-title"></ol>
+      </section>
+    </div>
   </main>
 
-  <!-- ───────── CONSOLE ───────── -->
-  <section class="console-section">
-    <div class="console-header">
-      <span class="console-title">System Output</span>
-      <button class="console-clear-btn" onclick="clearConsole()">Clear</button>
-    </div>
-    <div id="console"></div>
-  </section>
+  <footer class="wrap" id="about">Loading backend details</footer>
 
-  <!-- ───────── FOOTER ───────── -->
-  <footer class="footer">
-    <div>LoadLab — DevOps Learning Environment</div>
-    <div>Built for Monitoring, Load Testing and Infrastructure Learning</div>
-  </footer>
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true"><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb2e5" stop-opacity=".34"/><stop offset="1" stop-color="#7fb2e5" stop-opacity=".02"/></linearGradient></svg>
 
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
+    const $ = id => document.getElementById(id);
+    const el = (tag, cls, text) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    };
+    const clock = d => d.toLocaleTimeString('en-GB');
+    const fmtMs = ms => ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(2)} s`;
 
-      // ── Clock ──────────────────────────────────────────────────────────────
-      const ts = () => new Date().toLocaleTimeString('en-GB');
-      const updateClock = () => { document.getElementById('clock').textContent = ts(); };
-      updateClock();
-      setInterval(updateClock, 1000);
+    async function getOk(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res;
+    }
 
-      // ── Helpers ────────────────────────────────────────────────────────────
-      function formatUptime(seconds) {
-        const s = Math.floor(seconds);
-        const h = Math.floor(s / 3600);
-        const m = Math.floor((s % 3600) / 60);
-        const sec = s % 60;
-        let r = '';
-        if (h > 0) r += `${h}h `;
-        if (m > 0) r += `${m}m `;
-        r += `${sec}s`;
-        return r.trim();
+    // ── Activity log ─────────────────────────────────────────────────────────
+    function log(message, cls, body) {
+      const li = el('li');
+      const line = body ? el('summary') : li;
+      line.append(el('time', '', clock(new Date())), el('span', cls, message));
+      if (body) {
+        const d = el('details');
+        d.append(line, el('pre', '', body));
+        li.append(d);
       }
+      $('log').prepend(li);
+      while ($('log').children.length > 100) $('log').lastChild.remove();
+    }
+    $('clear').addEventListener('click', () => $('log').replaceChildren());
 
-      // ── Console ────────────────────────────────────────────────────────────
-      function log(message, type) {
-        const el = document.getElementById('console');
-        const line = document.createElement('span');
-        line.className = `log-line log-${type || 'info'}`;
-        line.textContent = `[${ts()}] ${message}\n`;
-        el.appendChild(line);
-        el.scrollTop = el.scrollHeight;
+    // ── Service status (logged only when it changes) ─────────────────────────
+    const known = {};
+    function setService(name, online, text) {
+      const li = $(`svc-${name}`);
+      li.className = online ? 'online' : 'offline';
+      li.querySelector('[data-text]').textContent = text;
+      if (known[name] !== online) {
+        const label = name[0].toUpperCase() + name.slice(1);
+        log(`${label} is ${online ? 'online' : 'offline'}`, online ? 'ok' : 'bad');
+        known[name] = online;
       }
+    }
 
-      window.clearConsole = () => {
-        document.getElementById('console').innerHTML = '';
-      };
-
-      // ── Status dot helper (state: online | offline | checking) ─────────────
-      function setStatus(name, state, text) {
-        document.getElementById(`dot-${name}`).className = `status-dot ${state}`;
-        const val = document.getElementById(`status-${name}`);
-        val.className = `status-value ${state}`;
-        val.textContent = text;
+    async function checkServices() {
+      // /api/info rather than /api/health: the charts count health requests, and these aren't load
+      const t0 = performance.now();
+      try {
+        const d = await (await getOk('/api/info')).json();
+        setService('backend', true, fmtMs(performance.now() - t0));
+        const started = new Date(Date.now() - d.uptime_seconds * 1000);
+        $('about').textContent = `Backend built with ${d.go}, ${d.environment} environment, running since ${clock(started)}`;
+      } catch (err) {
+        setService('backend', false, 'offline');
+        $('about').textContent = `Backend details unavailable (${err.message})`;
       }
-
-      // ── Backend health check ───────────────────────────────────────────────
-      async function checkHealth() {
-        setStatus('backend', 'checking', 'Checking...');
-        try {
-          const t0 = performance.now();
-          const res = await fetch('/api/health');
-          const ms = Math.round(performance.now() - t0);
-          if (res.ok) {
-            setStatus('backend', 'online', `Online · ${ms}ms`);
-            log(`Backend API online · ${ms}ms`, 'ok');
-          } else {
-            throw new Error(`HTTP ${res.status}`);
-          }
-        } catch (err) {
-          setStatus('backend', 'offline', 'Offline');
-          log(`Backend API offline: ${err.message}`, 'error');
+      try {
+        const data = await (await getOk('/api/status')).json();
+        for (const name of ['prometheus', 'grafana']) {
+          const online = data[name].status === 'online';
+          setService(name, online, online ? fmtMs(data[name].ms) : 'offline');
+        }
+      } catch {
+        // The backend does this check, so without it the state is unknown, not offline
+        for (const name of ['prometheus', 'grafana']) {
+          $(`svc-${name}`).className = '';
+          $(`svc-${name}`).querySelector('[data-text]').textContent = 'unknown';
+          delete known[name];
         }
       }
+    }
 
-      // ── Prometheus + Grafana status via /api/status ────────────────────────
-      const SERVICES = ['prometheus', 'grafana'];
+    // ── Charts from Prometheus ───────────────────────────────────────────────
+    // ponytail: limits mirror docker-compose.yml by hand; export them as metrics if they start changing often
+    const MIB = 2 ** 20, N = 60, W = 300, SLOT = W / N;
+    const RANGES = [['5 minutes', 5], ['15 minutes', 15], ['1 hour', 60]]; // N samples, this many seconds apart
+    const ROUTES = ['health', 'cpu', 'memory', 'slow', 'work'];
+    const LOAD = `route=~"/(${ROUTES.join('|')})"`;
+    // Heatmap bands. The edges must be buckets in backend/metrics.go; the finer buckets between them are folded in
+    const EDGES = [0.05, 0.1, 0.3, 0.5, 1, 2, 5, Infinity];
+    const BUCKETS = ['< 50 ms', '< 100 ms', '< 300 ms', '< 500 ms', '< 1 s', '< 2 s', '< 5 s', '5 s+'];
+    const slots = Array.from({ length: N }, (_, i) => i);
 
-      async function checkServiceStatus() {
-        try {
-          const res = await fetch('/api/status');
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
+    let step = 5, start = 0, D = null, promError = null, pollId = 0;
+    let at = null, held = false; // chosen sample; held = picked with the slider, so it follows its moment as time passes
 
-          SERVICES.forEach(name => {
-            const svc = data[name];
-            if (svc && svc.status === 'online') {
-              setStatus(name, 'online', `Online · ${svc.ms}ms`);
-            } else {
-              setStatus(name, 'offline', 'Offline');
-            }
-          });
-        } catch (err) {
-          SERVICES.forEach(name => setStatus(name, 'offline', 'Offline'));
-          log(`Service status check failed: ${err.message}`, 'error');
+    async function range(query, from, end) {
+      const q = new URLSearchParams({ query, start: from, end, step });
+      const body = await (await getOk(`/prometheus/api/v1/query_range?${q}`)).json();
+      return body.data.result.map(({ metric, values }) => {
+        const row = Array(N).fill(null);
+        for (const [t, v] of values) {
+          const i = Math.round((t - from) / step);
+          if (i >= 0 && i < N && Number.isFinite(Number(v))) row[i] = Number(v);
         }
-      }
-
-      // ── System info ────────────────────────────────────────────────────────
-      async function loadInfo() {
-        log('Fetching system information...', 'info');
-        try {
-          const res  = await fetch('/api/info');
-          const data = await res.json();
-          const uptime = formatUptime(data.uptime_seconds);
-
-          document.getElementById('info-runtime').textContent = data.go;
-          document.getElementById('info-uptime').textContent = uptime;
-          document.getElementById('info-time').textContent = new Date(data.timestamp).toLocaleTimeString();
-          document.getElementById('info-env').textContent = data.environment;
-
-          log(`System info loaded · ${data.go} · Uptime ${uptime}`, 'ok');
-        } catch (err) {
-          ['info-runtime', 'info-uptime', 'info-time', 'info-env'].forEach(id => {
-            const el = document.getElementById(id);
-            el.textContent = 'Unavailable';
-            el.className = 'info-value unavailable';
-          });
-          log(`System info failed: ${err.message}`, 'error');
-        }
-      }
-
-      // ── Endpoint testing ───────────────────────────────────────────────────
-      const ENDPOINTS = [
-        { label: 'Health Check',    path: '/api/health'  },
-        { label: 'CPU Stress Test', path: '/api/cpu'     },
-        { label: 'Memory Test',     path: '/api/memory'  },
-        { label: 'Slow Endpoint',   path: '/api/slow'    },
-        { label: 'Metrics',         path: '/api/metrics' },
-      ];
-
-      const endpointCard = document.getElementById('endpoints');
-      ENDPOINTS.forEach(ep => {
-        endpointCard.insertAdjacentHTML('beforeend', `
-          <button class="endpoint-btn">
-            <div class="btn-left">
-              <span class="btn-label">${ep.label}</span>
-              <span class="btn-path">GET ${ep.path}</span>
-            </div>
-            <div class="btn-right">
-              <div class="spinner"></div>
-              <span class="run-label">Run ▶</span>
-            </div>
-          </button>
-          <div class="endpoint-response">
-            <div class="response-header"><span class="response-label">Response</span></div>
-            <div class="response-body"></div>
-          </div>`);
-        const panel = endpointCard.lastElementChild;
-        const btn   = panel.previousElementSibling;
-        btn.addEventListener('click', () => executeEndpoint(ep, btn, panel));
+        return { metric, row };
       });
+    }
 
-      async function executeEndpoint({ label, path }, btn, panel) {
-        const meta = panel.querySelector('.response-label');
-        const body = panel.querySelector('.response-body');
+    async function pollReadings() {
+      if (document.hidden) return;
+      const id = ++pollId;
+      const end = Math.floor(Date.now() / 1000 / step) * step, from = end - (N - 1) * step;
+      const over = (fn, m) => step > 5 ? `${fn}_over_time(${m}[${step}s])` : m; // don't step over short spikes
+      const win = `[${Math.max(20, step)}s]`;
+      const quantile = q => `histogram_quantile(${q}, sum by (le) (rate(http_request_duration_seconds_bucket{${LOAD}}${win})))`;
+      try {
+        const [up, boot, cpu, mem, gor, p50, p95, p99, rps, le] = await Promise.all([
+          over('min', 'up{job="backend"}'),
+          'process_start_time_seconds{job="backend"}',
+          `rate(process_cpu_seconds_total{job="backend"}${win})`,
+          over('max', 'process_resident_memory_bytes{job="backend"}'),
+          over('max', 'go_goroutines{job="backend"}'),
+          quantile(0.5), quantile(0.95), quantile(0.99),
+          `sum by (route) (rate(http_requests_total{${LOAD}}${win}))`,
+          `sum by (le) (rate(http_request_duration_seconds_bucket{${LOAD}}${win}))`,
+        ].map(q => range(q, from, end)));
+        if (id !== pollId) return; // a newer poll or another range has taken over
+        const one = s => s[0]?.row ?? Array(N).fill(null);
+        const d = { up: one(up), cpu: one(cpu), mem: one(mem), gor: one(gor), p50: one(p50), p95: one(p95), p99: one(p99), rps: {} };
+        for (const k of ROUTES) {
+          const row = one(rps.filter(s => s.metric.route === `/${k}`));
+          d.rps[k] = row.map((v, i) => v ?? (d.up[i] === 1 ? 0 : null));
+        }
+        d.total = slots.map(i => ROUTES.some(k => d.rps[k][i] != null) ? ROUTES.reduce((t, k) => t + (d.rps[k][i] ?? 0), 0) : null);
+        // Prometheus buckets are cumulative; subtract the band below to get each one
+        const cumulative = EDGES.map(e => one(le.filter(s => (s.metric.le === '+Inf' ? Infinity : Number(s.metric.le)) === e)));
+        d.heat = cumulative.map((row, r) => row.map((v, i) =>
+          v == null ? (d.up[i] === 1 ? 0 : null) : Math.max(0, v - (r ? cumulative[r - 1][i] ?? 0 : 0))));
+        let last = null;
+        d.restarts = one(boot).flatMap((v, i) => {
+          if (v == null) return [];
+          const changed = last != null && Math.abs(v - last) > 0.5;
+          last = v;
+          return changed ? [i] : [];
+        });
+        if (held && at != null) { at -= Math.round((from - start) / step); if (at < 0) { at = null; held = false; } }
+        D = d;
+        start = from;
+        promError = null;
+      } catch (err) {
+        if (id !== pollId) return;
+        promError = err.message;
+      }
+      $('readings-problem').hidden = !promError;
+      if (promError) $('readings-problem').textContent = `No new readings: Prometheus did not answer (${promError}). Check it with docker compose ps.`;
+      renderCharts();
+      renderHeadline();
+    }
 
+    // ── Drawing ──────────────────────────────────────────────────────────────
+    const f = v => v.toFixed(2);
+    const mid = i => (i + 0.5) * SLOT;
+    const rect = (x, y, w, h) => `M${f(x)} ${f(y)}h${f(w)}v${f(h)}h${f(-w)}z`;
+    const fmtSec = v => v >= 4.99 ? '5 s+' : v >= 1 ? `${v.toFixed(1)} s` : v <= 0.01 ? '< 10 ms' : `${Math.round(v * 1000)} ms`; // the backend's buckets span 10 ms to 5 s
+    const fmtRate = v => `${v.toFixed(1)} /s`;
+    const FMT = { p50: fmtSec, p95: fmtSec, p99: fmtSec, cpu: v => `${Math.min(100, Math.round(v * 100))}%`, mem: v => `${Math.round(v / MIB)} MiB`, gor: String, rps: fmtRate };
+    const peak = arr => arr.reduce((m, v) => v != null && (m == null || v > m) ? v : m, null);
+    const latest = arr => arr[N - 1] ?? arr[N - 2] ?? arr[N - 3]; // the newest scrape may not be in yet
+    const axisTop = (v, steps) => steps.find(s => s >= v) ?? v;
+    const timeAt = i => clock(new Date((start + i * step) * 1000));
+
+    // Split at missing samples, then join each run with a monotone curve that never overshoots the data
+    function runs(arr, max) {
+      const out = [];
+      arr.forEach((v, i) => {
+        if (v == null) return;
+        if (!i || arr[i - 1] == null) out.push([]);
+        out.at(-1).push([mid(i), 100 - 100 * Math.min(v, max) / max]);
+      });
+      return out;
+    }
+    function curve(p) {
+      if (p.length === 1) return `M${f(p[0][0] - 0.05)} ${f(p[0][1])}h0.1`;
+      const m = p.slice(1).map((q, i) => (q[1] - p[i][1]) / (q[0] - p[i][0]));
+      const t = p.map((_, i) => i === 0 ? m[0] : i === p.length - 1 ? m[i - 1] : m[i - 1] * m[i] <= 0 ? 0 : 2 * m[i - 1] * m[i] / (m[i - 1] + m[i]));
+      let d = `M${f(p[0][0])} ${f(p[0][1])}`;
+      for (let i = 1; i < p.length; i++) {
+        const [a, b] = [p[i - 1], p[i]], h = (b[0] - a[0]) / 3;
+        d += 'C' + [a[0] + h, a[1] + t[i - 1] * h, b[0] - h, b[1] - t[i] * h, ...b].map(f).join(' ');
+      }
+      return d;
+    }
+
+    const setPath = (name, d) => document.querySelectorAll(`[data-p="${name}"]`).forEach(n => n.setAttribute('d', d));
+    const setText = (sel, text) => { const n = document.querySelector(sel); if (n.textContent !== text) n.textContent = text; };
+    function setScale(id, top, fmt) {
+      const spans = $(`scale-${id}`).children;
+      [...spans].forEach((s, i) => { s.textContent = fmt(top * (1 - i / (spans.length - 1))); });
+    }
+    function drawLine(name, arr, max) {
+      const r = runs(arr, max), long = r.filter(p => p.length > 1);
+      setPath(`${name}Line`, r.map(curve).join(''));
+      setPath(`${name}Dots`, r.filter(p => p.length === 1).map(curve).join(''));
+      setPath(`${name}Area`, long.map(p => `${curve(p)}L${f(p.at(-1)[0])} 100L${f(p[0][0])} 100Z`).join(''));
+    }
+
+    function renderCharts() {
+      if (!D) return;
+      const band = (test, h) => slots.filter(test).map(i => rect(i * SLOT, 0, SLOT, h)).join('');
+      const cell = test => slots.filter(test).map(i => rect(i * SLOT + 0.4, 0, SLOT - 0.8, 100)).join('');
+      setPath('upPath', cell(i => D.up[i] === 1));
+      setPath('downPath', cell(i => D.up[i] === 0));
+      setPath('gaps', band(i => D.up[i] === 0, 100));
+      setPath('gapsHeat', band(i => D.up[i] === 0, 80));
+      setPath('restarts', D.restarts.map(i => `M${f(i * SLOT)} 0V100`).join(''));
+
+      const latTop = Math.min(5, axisTop(peak(D.p99) ?? 0, [0.04, 0.1, 0.2, 0.4, 1, 2, 5]));
+      setScale('lat', latTop, v => !v ? '0' : v >= 5 ? '5 s+' : latTop > 1 || v >= 1 ? `${v} s` : `${Math.round(v * 1000)} ms`);
+      for (const k of ['p50', 'p95', 'p99']) drawLine(k, D[k], latTop);
+      drawLine('cpu', D.cpu, 1.25);
+      drawLine('mem', D.mem, 640 * MIB);
+      const nice = [2, 4, 10, 20, 40, 60, 100, 200, 400, 600, 1000, 2000, 4000, 10000];
+      const gorTop = axisTop(peak(D.gor) ?? 0, nice.slice(3)), rpsTop = axisTop(peak(D.total) ?? 0, nice);
+      setScale('gor', gorTop, v => String(Math.round(v)));
+      setScale('rps', rpsTop, v => String(Math.round(v)));
+      drawLine('gor', D.gor, gorTop);
+
+      const bars = Object.fromEntries(ROUTES.map(k => [k, '']));
+      const heat = ['', '', '', '', ''];
+      for (const i of slots) {
+        let y = 100;
+        for (const k of ROUTES) {
+          const h = 100 * (D.rps[k][i] ?? 0) / rpsTop;
+          if (h < 0.05) continue;
+          bars[k] += rect(mid(i) - SLOT * 0.39, y - h, SLOT * 0.78, Math.max(h - 1.2, 0.4));
+          y -= h;
+        }
+        D.heat.forEach((row, r) => {
+          const v = row[i];
+          if (v == null) return;
+          heat[v < 0.05 ? 0 : v < 0.5 ? 1 : v < 1.5 ? 2 : v < 4 ? 3 : 4] += rect(i * SLOT + 0.5, (7 - r) * 10 + 0.6, SLOT - 1, 8.8);
+        });
+      }
+      for (const k of ROUTES) setPath(`bar-${k}`, bars[k]);
+      heat.forEach((d, l) => setPath(`h${l}`, d));
+      $('t0').textContent = timeAt(0);
+      $('t1').textContent = timeAt(N / 2);
+      $('t2').textContent = timeAt(N - 1);
+      renderMoment();
+    }
+
+    // Everything that depends on the chosen moment, or on now when nothing is chosen
+    function renderMoment() {
+      if (!D) return;
+      const live = at == null, pick = arr => live ? latest(arr) : arr[at];
+      const up = pick(D.up), idle = up === 1 && !(pick(D.total) >= 0.05) && pick(D.gor) < 20;
+      const show = (arr, fmt) => { const v = pick(arr); return v == null || up === 0 ? '–' : fmt(v); };
+      const when = live ? (step > 15 ? 'Latest' : 'Now') : // samples a minute apart can be a minute old
+        `At ${timeAt(at)}`;
+      const note = (arr, fmt, lead = 'peak') => live && peak(arr) != null ? `${when}, ${lead} ${fmt(peak(arr))}` : when;
+
+      for (const k of ['p50', 'p95', 'p99']) setText(`[data-v="${k}"]`, idle ? 'Idle' : show(D[k], FMT[k]));
+      for (const k of ['cpu', 'mem', 'gor']) {
+        setText(`[data-v="${k}"]`, show(D[k], FMT[k]));
+        setText(`[data-w="${k}"]`, note(D[k], FMT[k]));
+      }
+      setText('[data-v="rps"]', show(D.total, fmtRate));
+      for (const k of ROUTES) setText(`[data-v="${k === 'cpu' ? 'r-cpu' : k}"]`, show(D.rps[k], fmtRate));
+      setText('[data-w="rps"]', note(D.total, fmtRate));
+      setText('[data-w="lat"]', note(D.p95, fmtSec, '95% line peaked at'));
+
+      let heat = 'Answers per second, by how long they took';
+      if (!live) {
+        const col = D.heat.map(r => r[at]), top = peak(col);
+        heat = `${when}: ` + (top == null ? 'no reading' : top < 0.05 ? 'no answers'
+          : `most took ${BUCKETS[col.indexOf(top)].replace('< ', 'under ').replace('5 s+', 'over 5 s')}`);
+      }
+      setText('[data-w="heat"]', heat);
+      const moment = live ? 'Live. Hover over a chart or drag to read a moment.'
+        : when + (up === 0 ? ', backend not answering' : up == null ? ', nothing recorded' : '');
+      setText('#moment', moment);
+      setPath('cursor', live ? '' : `M${f(mid(at))} 0V100`);
+      $('scrub').value = live ? N - 1 : at;
+      $('scrub').setAttribute('aria-valuetext', live ? 'Live' : moment);
+    }
+
+    function headline() {
+      if (promError) return 'Prometheus is not answering';
+      if (!D || D.up.every(v => v == null)) return 'Waiting for readings';
+      const firstFull = D.cpu.findIndex(v => v >= 0.95), firstOut = D.up.indexOf(0);
+      const full = firstFull >= 0, out = firstOut >= 0, fullFirst = full && firstFull <= firstOut;
+      if (latest(D.up) === 0) return fullFirst ? 'The backend filled its core, then stopped answering' : 'The backend has stopped answering';
+      if (latest(D.cpu) >= 0.95) return 'The backend is using its whole core';
+      if (latest(D.mem) >= 0.9 * 512 * MIB) return 'The backend is almost out of memory';
+      if (out) return fullFirst ? 'The backend filled its core, stopped answering, then recovered' : 'The backend stopped answering, then recovered';
+      if (full) return 'The backend filled its core, then recovered';
+      return latest(D.total) >= 0.05 ? 'The backend is keeping up' : 'The backend is idle';
+    }
+
+    function renderHeadline() {
+      setText('#headline', headline());
+      const { running, last } = runner ?? {};
+      if (running) setText('#subline', `Load test running: ${planText(running)}.`);
+      else if (last) setText('#subline', `Last load test: ${planText(last)}. ${describe(last)[0]}.`);
+    }
+
+    const choose = (i, hold) => { if (i !== at || hold !== held) { at = i; held = hold; renderMoment(); } };
+    for (const plot of document.querySelectorAll('.plot')) {
+      plot.addEventListener('pointermove', e => {
+        const box = plot.getBoundingClientRect();
+        choose(Math.max(0, Math.min(N - 1, Math.floor((e.clientX - box.left) / box.width * N))), false);
+      });
+      plot.addEventListener('pointerleave', () => choose(null, false));
+    }
+    $('scrub').max = N - 1;
+    $('scrub').addEventListener('input', e => { const i = Number(e.target.value); choose(i === N - 1 ? null : i, i !== N - 1); }); // the right-hand end is live
+    for (const [label, seconds] of RANGES) {
+      const b = el('button', '', label);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', seconds === step);
+      b.addEventListener('click', () => {
+        step = seconds;
+        at = null;
+        held = false;
+        for (const o of $('ranges').children) o.setAttribute('aria-pressed', o === b);
+        pollReadings();
+      });
+      $('ranges').append(b);
+    }
+    $('buckets').append(...BUCKETS.toReversed().map(b => el('span', '', b)));
+
+    // ── Single requests ──────────────────────────────────────────────────────
+    const REQUESTS = [
+      ['/api/health', 'Does nothing. The baseline to compare against.'],
+      ['/api/cpu', 'Counts primes up to a million on one core.'],
+      ['/api/memory', 'Allocates a million structs.'],
+      ['/api/slow', 'Holds the connection open for 3 seconds.'],
+      ['/api/work', 'Burns 20 ms of CPU, then waits 30 ms, like a typical request.'],
+      ['/api/metrics', 'The raw numbers Prometheus collects.'],
+    ];
+
+    for (const [path, what] of REQUESTS) {
+      const li = el('li'), text = el('div'), btn = el('button', '', 'Send');
+      const result = el('p', 'result', 'Not sent yet');
+      result.setAttribute('role', 'status');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', `Send a request to ${path}`);
+      text.append(el('code', '', path), el('p', '', what), result);
+      li.append(text, btn);
+      $('requests').append(li);
+
+      btn.addEventListener('click', async () => {
         btn.disabled = true;
-        btn.classList.add('loading');
-        panel.classList.remove('visible');
-
-        log(`Running ${label}...`, 'info');
-
+        btn.textContent = 'Sending';
+        result.textContent = 'Waiting for an answer';
+        result.className = 'result';
         const t0 = performance.now();
         try {
-          const res  = await fetch(path);
-          const ms   = Math.round(performance.now() - t0);
-          const text = path === '/api/metrics'
-            ? await res.text()
-            : JSON.stringify(await res.json(), null, 2);
-          const lines = text.split('\n');
-
-          log(`${label} completed in ${ms}ms`, 'ok');
-          lines.slice(0, 40).forEach(l => log(l, 'data'));
-          if (lines.length > 40) log(`... [truncated, ${lines.length} lines total]`, 'info');
-
-          meta.innerHTML = `Response <span class="response-ms${ms > 1000 ? ' slow' : ''}">${ms}ms</span>`;
-          body.className = 'response-body';
-          body.textContent = lines.slice(0, 20).join('\n') + (lines.length > 20 ? '\n... [truncated]' : '');
+          const res = await fetch(path);
+          let body = await res.text();
+          const ms = performance.now() - t0;
+          if (!res.ok) throw new Error(`HTTP ${res.status}${res.status === 502 ? ', the backend is down or restarting' : ''}`);
+          try { body = JSON.stringify(JSON.parse(body), null, 2); } catch { /* metrics are plain text */ }
+          result.textContent = `${res.status} in ${fmtMs(ms)}`;
+          result.className = `result ${ms > 1000 ? 'slow' : 'ok'}`;
+          log(`${path} answered ${res.status} in ${fmtMs(ms)}`, '', body);
         } catch (err) {
-          log(`${label} failed: ${err.message}`, 'error');
-          meta.innerHTML = 'Response <span style="color:var(--danger)">Error</span>';
-          body.className = 'response-body error';
-          body.textContent = err.message;
+          result.textContent = `Failed: ${err.message}`;
+          result.className = 'result bad';
+          log(`${path} failed: ${err.message}`, 'bad');
         } finally {
-          panel.classList.add('visible');
           btn.disabled = false;
-          btn.classList.remove('loading');
+          btn.textContent = 'Send';
         }
+      });
+    }
+
+    // ── Load test ────────────────────────────────────────────────────────────
+    // The runner container starts k6. It only answers on the machine hosting the stack;
+    // anywhere else the page offers the matching k6 command to copy instead.
+    const target = location.origin === 'http://localhost' ? '' : `-e BASE_URL=${location.origin} `;
+    const LABELS = { health: 'Health', cpu: 'CPU', memory: 'Memory', slow: 'Slow', work: 'Work' };
+    let runner = null, runnerDenied = false, runnerBusy = false, wasRunning = null;
+
+    const fmtSpan = s => [s >= 60 && `${Math.floor(s / 60)} min`, (s % 60 || !s) && `${s % 60} s`].filter(Boolean).join(' ');
+    const planText = c => `${c.users} ${c.users === 1 ? 'user' : 'users'} on ${c.routes.split(',').map(r => LABELS[r]).join(', ')} for ${fmtSpan(c.seconds)}`;
+
+    function readSettings() {
+      return {
+        routes: [...document.querySelectorAll('[name=routes]:checked')].map(b => b.value).join(','),
+        users: Number($('users').value), seconds: Number($('seconds').value),
+        ramp: Number($('ramp').value), pause: Number($('pause').value),
+      };
+    }
+
+    function showSettings() {
+      $('ramp').max = $('seconds').value; // the browser pulls the value back into range
+      const c = readSettings();
+      if (document.activeElement !== $('users-exact')) $('users-exact').value = c.users;
+      const spans = { seconds: fmtSpan(c.seconds), ramp: c.ramp ? fmtSpan(c.ramp) : 'All at once', pause: c.pause ? `${c.pause} s` : 'None' };
+      for (const [id, text] of Object.entries(spans)) {
+        $(`${id}-out`).textContent = text;
+        $(id).setAttribute('aria-valuetext', text);
       }
+      const hold = c.seconds - c.ramp;
+      const build = !c.ramp ? `All ${c.users} start at once and keep going for ${fmtSpan(hold)}`
+        : `Builds up to ${c.users} over ${fmtSpan(c.ramp)}` + (hold ? `, then holds for ${fmtSpan(hold)}` : '');
+      $('plan').textContent = !c.routes ? 'Pick at least one route to request.'
+        : `${build}. ${c.pause ? `Each user waits ${c.pause} s between requests.` : 'No pause: each user asks again as soon as it gets an answer.'}`;
+      $('command').textContent = `k6 run ${target}-e ROUTES=${c.routes} -e USERS=${c.users} -e SECONDS=${c.seconds} -e RAMP=${c.ramp} -e PAUSE=${c.pause} k6/custom-test.js`;
+      renderTest();
+    }
 
-      // ── Init ───────────────────────────────────────────────────────────────
-      log('LoadLab dashboard initialized', 'info');
-      log('Running health checks...', 'info');
-
-      checkHealth();
-      checkServiceStatus();
-      loadInfo();
-
-      setInterval(checkHealth, 30000);
-      setInterval(checkServiceStatus, 30000);
+    $('users-exact').addEventListener('input', e => { if (e.target.validity.valid) $('users').value = e.target.value; });
+    $('users-exact').addEventListener('blur', showSettings);
+    $('load').addEventListener('input', showSettings);
+    $('load').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!runner) copyCommand();
+      else if (runner.running) callRunner('stop');
+      else callRunner(`start?${new URLSearchParams(readSettings())}`);
     });
-  </script>
 
+    async function copyCommand() {
+      try {
+        await navigator.clipboard.writeText($('command').textContent);
+        $('run').textContent = 'Copied';
+      } catch {
+        // Clipboard needs HTTPS or localhost; on a plain http:// host, select the text instead
+        getSelection().selectAllChildren($('command'));
+        $('run').textContent = 'Press Ctrl+C';
+      }
+      setTimeout(renderTest, 2500);
+    }
+
+    async function callRunner(action) {
+      $('run').disabled = true;
+      runnerBusy = true;
+      try {
+        const res = await fetch(`/runner/${action}`, { method: 'POST', headers: { 'X-LoadLab': '1' } });
+        if (!res.ok) throw new Error((await res.text()).trim().slice(0, 120) || `HTTP ${res.status}`);
+        setRunner(await res.json());
+      } catch (err) {
+        $('run').disabled = false;
+        $('test-result').className = 'result bad';
+        $('test-result').textContent = `Could not ${action === 'stop' ? 'stop' : 'start'} the test: ${err.message}`;
+      } finally {
+        runnerBusy = false;
+      }
+    }
+
+    function describe({ outcome, requests, failed_pct, p95_ms }) {
+      const [verdict, cls] = {
+        finished: ['Finished', failed_pct >= 1 ? 'bad' : 'ok'],
+        stopped: ['Stopped early', ''],
+        error: ['k6 could not finish. Check docker compose logs runner', 'bad'],
+      }[outcome];
+      return [requests ? `${verdict}: ${requests.toLocaleString()} requests, ${failed_pct.toFixed(1)}% failed, 95% answered within ${fmtMs(p95_ms)}` : verdict, cls];
+    }
+
+    function setRunner(state) {
+      const before = runner?.running;
+      runner = state;
+      const now = state?.running;
+      if (now && !before) {
+        // Show what is really running, also after a reload or a start from another tab
+        for (const b of document.querySelectorAll('[name=routes]')) b.checked = now.routes.split(',').includes(b.value);
+        $('ramp').max = now.seconds;
+        for (const id of ['users', 'seconds', 'ramp', 'pause']) $(id).value = now[id];
+        $('test-result').textContent = '';
+        showSettings();
+      }
+      if (state && Boolean(now) !== Boolean(wasRunning)) {
+        if (now) log(`Load test running: ${planText(now)}`);
+        else if (state.last) log(`Load test: ${planText(state.last)}. ${describe(state.last)[0]}`, describe(state.last)[1]);
+        wasRunning = now;
+      }
+      if (before && !now && state?.last) {
+        [$('test-result').textContent, $('test-result').className] = [describe(state.last)[0], `result ${describe(state.last)[1]}`];
+      }
+      renderTest();
+      renderHeadline();
+    }
+
+    function renderTest() {
+      const active = runner?.running;
+      $('tests-note').textContent = runner ? 'Runs k6 on this machine' : 'From the repo folder, with k6 installed';
+      $('controls').disabled = Boolean(active);
+      $('command').hidden = Boolean(runner);
+      $('progress').hidden = !active;
+      $('run').textContent = !runner ? 'Copy command' : active ? (active.stopping ? 'Stopping' : 'Stop') : 'Run';
+      $('run').className = active ? 'stop' : 'primary';
+      $('run').disabled = active ? active.stopping : !readSettings().routes;
+      if (!active) return;
+      const left = active.seconds - active.elapsed;
+      $('progress').max = active.seconds;
+      $('progress').value = Math.min(active.elapsed, active.seconds);
+      $('test-result').className = 'result';
+      $('test-result').textContent = active.stopping ? 'Stopping'
+        : left > 0 ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} left`
+        : 'Waiting for the last requests';
+    }
+
+    async function pollRunner() {
+      if (runnerDenied || runnerBusy || document.hidden) return;
+      try {
+        const res = await fetch('/runner/');
+        if (res.status === 403) runnerDenied = true; // not the host machine: stop asking
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const state = await res.json();
+        if (!runnerBusy) setRunner(state);
+      } catch {
+        if (!runnerBusy) setRunner(null);
+      }
+    }
+
+    showSettings();
+    checkServices();
+    pollReadings();
+    pollRunner();
+    setInterval(checkServices, 30000);
+    setInterval(pollReadings, 5000);
+    setInterval(pollRunner, 2000);
+    document.addEventListener('visibilitychange', pollReadings);
+  </script>
 </body>
 </html>

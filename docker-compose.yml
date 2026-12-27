@@ -10,6 +10,7 @@ services:
       - backend
     cpus: 0.5
     mem_limit: 128m
+    restart: unless-stopped
 
   backend:
     build: ./backend
@@ -18,6 +19,17 @@ services:
     # Limits are what the load tests push against; restart brings it back after an OOM kill
     cpus: 1.0
     mem_limit: 512m
+    # Same as mem_limit = no swap. Otherwise the backend hangs in swap instead of being killed
+    memswap_limit: 512m
+    restart: unless-stopped
+
+  # Runs the k6 scripts when a test is started from the dashboard page
+  runner:
+    build: ./runner
+    volumes:
+      - ./k6:/scripts:ro
+    cpus: 1.0
+    mem_limit: 384m # k6 keeps every timing in memory: 500 users for 30 minutes is about a million
     restart: unless-stopped
 
   prometheus:
@@ -30,13 +42,14 @@ services:
       - "--web.route-prefix=/"
     cpus: 0.5
     mem_limit: 384m
+    restart: unless-stopped
 
   grafana:
     image: grafana/grafana-oss
     environment:
       - GF_AUTH_ANONYMOUS_ENABLED=true
       - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
-      - GF_SERVER_ROOT_URL=%(protocol)s://%(domain)s:%(http_port)s/grafana/
+      - GF_SERVER_ROOT_URL=${PUBLIC_URL:-http://localhost}/grafana/
       - GF_SERVER_SERVE_FROM_SUB_PATH=true
       - GF_SERVER_ENABLE_GZIP=true
       - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/etc/grafana/dashboards/loadlab.json
@@ -46,11 +59,13 @@ services:
       - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
     cpus: 0.5
     mem_limit: 512m
+    restart: unless-stopped
 
   node-exporter:
     image: prom/node-exporter
     cpus: 0.25
     mem_limit: 64m
+    restart: unless-stopped
 
 volumes:
   grafana-data:

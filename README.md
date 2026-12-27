@@ -89,6 +89,19 @@ docker compose up -d --build
 
 Grafana allows anonymous read-only access. The default admin login is `admin` / `admin`.
 
+## Desktop app
+
+`desktop/` wraps the stack in a small [Tauri](https://tauri.app) app. On launch it starts Docker Desktop if needed, runs `docker compose up -d --build`, waits for the backend and Grafana to report healthy, then opens the dashboard in its own window. Grafana and Prometheus links open in separate windows.
+
+Building it needs Rust and, on Windows, the MSVC build tools:
+
+```bash
+cd desktop
+cargo build --release
+```
+
+Then run `desktop/target/release/loadlab-desktop.exe`. It finds `docker-compose.yml` by walking up from its own folder; set `LOADLAB_DIR` if you move the executable elsewhere. Closing the window leaves the containers running; stop them with `docker compose down`.
+
 ## Backend endpoints
 
 All routes are reached through Nginx under `/api/`.
@@ -141,6 +154,10 @@ docker build -t loadlab-backend:bad --build-arg VERSION=bad --build-arg FAULT_LA
 
 ## Load tests
 
+On the dashboard page you set the load yourself: which routes to request, how many users (1 to 500), how long to run (10 seconds to 30 minutes), how gradually to build up, and how long each user pauses between requests. Press **Run** and watch the charts below it. A `runner` container starts k6, one test at a time. Nginx only lets the machine hosting the stack use it, so visitors to a public deployment can't start tests; there, the page shows the matching k6 command to copy instead.
+
+To run tests from a terminal:
+
 Scripts target `http://localhost` by default. Pass `-e BASE_URL=...` to aim them elsewhere.
 
 | Script | Load | Target |
@@ -148,6 +165,7 @@ Scripts target `http://localhost` by default. Pass `-e BASE_URL=...` to aim them
 | `k6/health-test.js` | 10 users for 1 minute | `/api/health` |
 | `k6/cpu-test.js` | Ramps to 50 users over 2 minutes | `/api/cpu` |
 | `k6/load-test.js` | Ramps to 100 users over 3 minutes | One route, chosen with `-e ROUTE=health\|cpu\|memory\|slow` |
+| `k6/custom-test.js` | Whatever you pass: `-e ROUTES=cpu,memory -e USERS=50 -e SECONDS=120 -e RAMP=60 -e PAUSE=1` | The routes you list; the dashboard uses this script |
 | `k6/stress-test.js` | Ramps to 300 users over 8 minutes, no pause between requests | Random mix of health, memory, slow and cpu |
 
 ```bash
@@ -171,6 +189,7 @@ Limits are set in `docker-compose.yml` and sized so the whole stack fits a 2 GB 
 | prometheus | 0.5 | 384 MiB |
 | grafana | 0.5 | 512 MiB |
 | node-exporter | 0.25 | 64 MiB |
+| runner (k6) | 1.0 | 384 MiB |
 
 The backend is the part meant to break. When it exceeds 512 MiB the kernel kills it, and `restart: unless-stopped` brings it back, so you can watch both the failure and the recovery. Change the backend's numbers to see how the breaking point moves.
 
@@ -204,7 +223,7 @@ k6 run -e BASE_URL=http://<ec2-public-ip> k6/stress-test.js
 
 Run k6 from a different machine than the one under test. On the same box, k6 competes with the backend for CPU and the numbers stop meaning anything.
 
-Only port 80 needs to be open to the internet: the app, Grafana and Prometheus are all served through Nginx, and no other container port is published. Keep SSH (22) restricted to your own IP in the security group. Grafana's public URL is set by `GF_SERVER_ROOT_URL` and `GF_SERVER_DOMAIN` in `docker-compose.yml`; change them to your instance's address.
+Only port 80 needs to be open to the internet: the app, Grafana and Prometheus are all served through Nginx, and no other container port is published. Keep SSH (22) restricted to your own IP in the security group. Tell Grafana its public address by putting `PUBLIC_URL=http://<ec2-public-ip>` in a `.env` file next to `docker-compose.yml`; it defaults to `http://localhost`.
 
 A `t3.small` is a good size: a `t3.micro` runs out of CPU credits quickly under the stress test, which muddies the results. Stop the instance when you're done so you're not paying for an idle box.
 

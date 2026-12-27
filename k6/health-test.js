@@ -19,7 +19,7 @@ export default function () {
 
   check(res, {
     "status is 200": (r) => r.status === 200,
-    "response has status ok": (r) => JSON.parse(r.body).status === "ok",
+    "response has status ok": (r) => r.status === 200 && JSON.parse(r.body).status === "ok",
   });
 
   sleep(1);
