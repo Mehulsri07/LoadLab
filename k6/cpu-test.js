@@ -24,7 +24,7 @@ export default function () {
 
   check(res, {
     "status is 200": (r) => r.status === 200,
-    "has primes_found": (r) => JSON.parse(r.body).primes_found > 0,
+    "has primes_found": (r) => r.status === 200 && JSON.parse(r.body).primes_found > 0,
   });
 
   sleep(1);
