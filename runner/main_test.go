@@ -30,7 +30,7 @@ func TestRunner(t *testing.T) {
 		h.ServeHTTP(w, req)
 		return w.Code
 	}
-	const good = "routes=cpu,slow&users=5&seconds=60&ramp=10&pause=0.5"
+	const good = "routes=cpu,work&users=5&seconds=60&ramp=10&pause=0.5"
 	for _, c := range []struct {
 		path, header string
 		want         int
@@ -65,7 +65,7 @@ func TestRunner(t *testing.T) {
 		last := r.last
 		r.mu.Unlock()
 		if last != nil {
-			if *last != (result{config{"cpu,slow", 5, 60, 10, 0.5}, "stopped", 10, 50, 42}) {
+			if *last != (result{config{"cpu,work", 5, 60, 10, 0.5}, "stopped", 10, 50, 42}) {
 				t.Fatalf("unexpected result: %+v", *last)
 			}
 			return

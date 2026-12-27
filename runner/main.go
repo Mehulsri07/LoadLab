@@ -35,9 +35,9 @@ func parse(q url.Values) (config, error) {
 	seen := map[string]bool{}
 	for _, name := range strings.Split(c.Routes, ",") {
 		switch name {
-		case "health", "cpu", "memory", "slow":
+		case "health", "cpu", "memory", "slow", "work":
 		default:
-			return c, errors.New("routes must be some of health, cpu, memory and slow")
+			return c, errors.New("routes must be some of health, cpu, memory, slow and work")
 		}
 		if seen[name] {
 			return c, errors.New("each route can only be listed once")

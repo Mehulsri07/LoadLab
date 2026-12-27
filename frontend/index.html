@@ -28,6 +28,7 @@
       --cpu: #c98500;
       --memory: #8b7cf0;
       --slow: #d9628f;
+      --work: #4a90e2;
       --sans: "Hanken Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
       --mono: "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
@@ -124,7 +125,7 @@
     .stats { display: flex; flex-wrap: wrap; gap: 6px 28px; }
     .stat dt { font-size: 0.875rem; color: var(--muted); }
     .stat i { width: 14px; height: 3px; border-radius: 2px; background: var(--c); }
-    .routes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .routes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
     .routes i { width: 10px; height: 10px; border-radius: 3px; }
     .routes dd { font-weight: 600; }
     .chart { display: flex; gap: 10px; flex: 1; min-height: 170px; margin-top: 8px; }
@@ -213,6 +214,7 @@
               <label><input type="checkbox" name="routes" value="cpu" style="--c: var(--cpu)" checked>CPU</label>
               <label><input type="checkbox" name="routes" value="memory" style="--c: var(--memory)" checked>Memory</label>
               <label><input type="checkbox" name="routes" value="slow" style="--c: var(--slow)" checked>Slow</label>
+              <label><input type="checkbox" name="routes" value="work" style="--c: var(--work)" checked>Work</label>
             </div>
           </fieldset>
           <div class="sliders">
@@ -266,7 +268,7 @@
               <svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="Response time percentiles"><path class="gaps" data-p="gaps"/><path class="grid" d="M0 0H300M0 25H300M0 50H300M0 75H300"/><path fill="url(#fade)" data-p="p95Area"/><path class="line" style="--c: var(--blue-pale)" data-p="p99Line"/><path class="line" data-p="p95Line"/><path class="line" style="--c: var(--blue-deep)" data-p="p50Line"/><path class="base" d="M0 100H300"/><path class="restarts" data-p="restarts"/><path class="cursor" data-p="cursor"/></svg>
             </div></div>
         <div class="times" aria-hidden="true"><span id="t0"></span><span id="t1"></span><span id="t2"></span></div>
-        <p class="note">Red bands are moments with no reading. The backend's own timer stops counting at 10 seconds.</p>
+        <p class="note">Red bands are moments with no reading. The backend's own timer stops counting at 5 seconds.</p>
       </section>
       <div class="column side">
           <section class="panel">
@@ -288,14 +290,14 @@
       <section class="panel third">
         <div class="head"><div><h2>Requests answered</h2><p class="note" data-w="rps"></p></div><div class="big" data-v="rps">–</div></div>
         <div class="chart"><div class="scale" id="scale-rps" aria-hidden="true"><span></span><span></span><span></span></div><div class="plot">
-              <svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="Requests answered per second, stacked by route"><path class="gaps" data-p="gaps"/><path class="grid" d="M0 0H300M0 50H300"/><path fill="var(--health)" data-p="bar-health"/><path fill="var(--cpu)" data-p="bar-cpu"/><path fill="var(--memory)" data-p="bar-memory"/><path fill="var(--slow)" data-p="bar-slow"/><path class="base" d="M0 100H300"/><path class="restarts" data-p="restarts"/><path class="cursor" data-p="cursor"/></svg>
+              <svg viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="Requests answered per second, stacked by route"><path class="gaps" data-p="gaps"/><path class="grid" d="M0 0H300M0 50H300"/><path fill="var(--health)" data-p="bar-health"/><path fill="var(--cpu)" data-p="bar-cpu"/><path fill="var(--memory)" data-p="bar-memory"/><path fill="var(--slow)" data-p="bar-slow"/><path fill="var(--work)" data-p="bar-work"/><path class="base" d="M0 100H300"/><path class="restarts" data-p="restarts"/><path class="cursor" data-p="cursor"/></svg>
             </div></div>
-        <dl class="routes"><div class="stat"><dt><i style="--c: var(--health)"></i>Health</dt><dd data-v="health">–</dd></div><div class="stat"><dt><i style="--c: var(--cpu)"></i>CPU</dt><dd data-v="r-cpu">–</dd></div><div class="stat"><dt><i style="--c: var(--memory)"></i>Memory</dt><dd data-v="memory">–</dd></div><div class="stat"><dt><i style="--c: var(--slow)"></i>Slow</dt><dd data-v="slow">–</dd></div></dl>
+        <dl class="routes"><div class="stat"><dt><i style="--c: var(--health)"></i>Health</dt><dd data-v="health">–</dd></div><div class="stat"><dt><i style="--c: var(--cpu)"></i>CPU</dt><dd data-v="r-cpu">–</dd></div><div class="stat"><dt><i style="--c: var(--memory)"></i>Memory</dt><dd data-v="memory">–</dd></div><div class="stat"><dt><i style="--c: var(--slow)"></i>Slow</dt><dd data-v="slow">–</dd></div><div class="stat"><dt><i style="--c: var(--work)"></i>Work</dt><dd data-v="work">–</dd></div></dl>
       </section>
       <section class="panel third" style="--gutter: 62px">
         <div><h2>Where response times landed</h2><p class="note" data-w="heat"></p></div>
         <div class="chart"><div class="scale rows" id="buckets" aria-hidden="true"></div><div class="plot">
-              <svg viewBox="0 0 300 90" preserveAspectRatio="none" role="img" aria-label="Heatmap of response times"><path class="gaps" data-p="gapsHeat"/><path fill="var(--raised)" data-p="h0"/><path fill="#2c4a68" data-p="h1"/><path fill="#3f709f" data-p="h2"/><path fill="var(--blue)" data-p="h3"/><path fill="var(--blue-pale)" data-p="h4"/><path class="restarts" data-p="restarts"/><path class="cursor" data-p="cursor"/></svg>
+              <svg viewBox="0 0 300 80" style="overflow: hidden" preserveAspectRatio="none" role="img" aria-label="Heatmap of response times"><path class="gaps" data-p="gapsHeat"/><path fill="var(--raised)" data-p="h0"/><path fill="#2c4a68" data-p="h1"/><path fill="#3f709f" data-p="h2"/><path fill="var(--blue)" data-p="h3"/><path fill="var(--blue-pale)" data-p="h4"/><path class="restarts" data-p="restarts"/><path class="cursor" data-p="cursor"/></svg>
             </div></div>
         <div class="ramp">None <span aria-hidden="true"><i style="--c: var(--raised)"></i><i style="--c: #2c4a68"></i><i style="--c: #3f709f"></i><i style="--c: var(--blue)"></i><i style="--c: var(--blue-pale)"></i></span> 4 a second or more</div>
       </section>
@@ -401,9 +403,11 @@
     // ponytail: limits mirror docker-compose.yml by hand; export them as metrics if they start changing often
     const MIB = 2 ** 20, N = 60, W = 300, SLOT = W / N;
     const RANGES = [['5 minutes', 5], ['15 minutes', 15], ['1 hour', 60]]; // N samples, this many seconds apart
-    const ROUTES = ['health', 'cpu', 'memory', 'slow'];
-    const LOAD = 'route=~"/(health|cpu|memory|slow)"';
-    const BUCKETS = ['< 50 ms', '< 100 ms', '< 300 ms', '< 500 ms', '< 1 s', '< 2 s', '< 5 s', '< 10 s', '10 s+'];
+    const ROUTES = ['health', 'cpu', 'memory', 'slow', 'work'];
+    const LOAD = `route=~"/(${ROUTES.join('|')})"`;
+    // Heatmap bands. The edges must be buckets in backend/metrics.go; the finer buckets between them are folded in
+    const EDGES = [0.05, 0.1, 0.3, 0.5, 1, 2, 5, Infinity];
+    const BUCKETS = ['< 50 ms', '< 100 ms', '< 300 ms', '< 500 ms', '< 1 s', '< 2 s', '< 5 s', '5 s+'];
     const slots = Array.from({ length: N }, (_, i) => i);
 
     let step = 5, start = 0, D = null, promError = null, pollId = 0;
@@ -448,13 +452,10 @@
           d.rps[k] = row.map((v, i) => v ?? (d.up[i] === 1 ? 0 : null));
         }
         d.total = slots.map(i => ROUTES.some(k => d.rps[k][i] != null) ? ROUTES.reduce((t, k) => t + (d.rps[k][i] ?? 0), 0) : null);
-        // Prometheus buckets are cumulative; subtract the one below to get each band
-        const bound = s => s.metric.le === '+Inf' ? Infinity : Number(s.metric.le);
-        const sorted = le.sort((a, b) => bound(a) - bound(b));
-        d.heat = BUCKETS.map((_, r) => slots.map(i => {
-          const v = sorted[r]?.row[i];
-          return v == null ? (d.up[i] === 1 ? 0 : null) : Math.max(0, v - (r ? sorted[r - 1].row[i] ?? 0 : 0));
-        }));
+        // Prometheus buckets are cumulative; subtract the band below to get each one
+        const cumulative = EDGES.map(e => one(le.filter(s => (s.metric.le === '+Inf' ? Infinity : Number(s.metric.le)) === e)));
+        d.heat = cumulative.map((row, r) => row.map((v, i) =>
+          v == null ? (d.up[i] === 1 ? 0 : null) : Math.max(0, v - (r ? cumulative[r - 1][i] ?? 0 : 0))));
         let last = null;
         d.restarts = one(boot).flatMap((v, i) => {
           if (v == null) return [];
@@ -480,7 +481,7 @@
     const f = v => v.toFixed(2);
     const mid = i => (i + 0.5) * SLOT;
     const rect = (x, y, w, h) => `M${f(x)} ${f(y)}h${f(w)}v${f(h)}h${f(-w)}z`;
-    const fmtSec = v => v >= 9.99 ? '10 s+' : v >= 1 ? `${v.toFixed(1)} s` : v <= 0.05 ? '< 50 ms' : `${Math.round(v * 1000)} ms`; // 50 ms is the smallest bucket
+    const fmtSec = v => v >= 4.99 ? '5 s+' : v >= 1 ? `${v.toFixed(1)} s` : v <= 0.01 ? '< 10 ms' : `${Math.round(v * 1000)} ms`; // the backend's buckets span 10 ms to 5 s
     const fmtRate = v => `${v.toFixed(1)} /s`;
     const FMT = { p50: fmtSec, p95: fmtSec, p99: fmtSec, cpu: v => `${Math.min(100, Math.round(v * 100))}%`, mem: v => `${Math.round(v / MIB)} MiB`, gor: String, rps: fmtRate };
     const peak = arr => arr.reduce((m, v) => v != null && (m == null || v > m) ? v : m, null);
@@ -530,11 +531,11 @@
       setPath('upPath', cell(i => D.up[i] === 1));
       setPath('downPath', cell(i => D.up[i] === 0));
       setPath('gaps', band(i => D.up[i] === 0, 100));
-      setPath('gapsHeat', band(i => D.up[i] === 0, 90));
+      setPath('gapsHeat', band(i => D.up[i] === 0, 80));
       setPath('restarts', D.restarts.map(i => `M${f(i * SLOT)} 0V100`).join(''));
 
-      const latTop = axisTop(peak(D.p99) ?? 0, [0.2, 0.4, 1, 2, 4, 10]);
-      setScale('lat', latTop, v => v >= 10 ? '10 s+' : latTop > 1 ? (v ? `${v} s` : '0') : v ? `${Math.round(v * 1000)} ms` : '0');
+      const latTop = Math.min(5, axisTop(peak(D.p99) ?? 0, [0.04, 0.1, 0.2, 0.4, 1, 2, 5]));
+      setScale('lat', latTop, v => !v ? '0' : v >= 5 ? '5 s+' : latTop > 1 || v >= 1 ? `${v} s` : `${Math.round(v * 1000)} ms`);
       for (const k of ['p50', 'p95', 'p99']) drawLine(k, D[k], latTop);
       drawLine('cpu', D.cpu, 1.25);
       drawLine('mem', D.mem, 640 * MIB);
@@ -557,7 +558,7 @@
         D.heat.forEach((row, r) => {
           const v = row[i];
           if (v == null) return;
-          heat[v < 0.05 ? 0 : v < 0.5 ? 1 : v < 1.5 ? 2 : v < 4 ? 3 : 4] += rect(i * SLOT + 0.5, (8 - r) * 10 + 0.6, SLOT - 1, 8.8);
+          heat[v < 0.05 ? 0 : v < 0.5 ? 1 : v < 1.5 ? 2 : v < 4 ? 3 : 4] += rect(i * SLOT + 0.5, (7 - r) * 10 + 0.6, SLOT - 1, 8.8);
         });
       }
       for (const k of ROUTES) setPath(`bar-${k}`, bars[k]);
@@ -592,7 +593,7 @@
       if (!live) {
         const col = D.heat.map(r => r[at]), top = peak(col);
         heat = `${when}: ` + (top == null ? 'no reading' : top < 0.05 ? 'no answers'
-          : `most took ${BUCKETS[col.indexOf(top)].replace('< ', 'under ').replace('10 s+', 'over 10 s')}`);
+          : `most took ${BUCKETS[col.indexOf(top)].replace('< ', 'under ').replace('5 s+', 'over 5 s')}`);
       }
       setText('[data-w="heat"]', heat);
       const moment = live ? 'Live. Hover over a chart or drag to read a moment.'
@@ -654,6 +655,7 @@
       ['/api/cpu', 'Counts primes up to a million on one core.'],
       ['/api/memory', 'Allocates a million structs.'],
       ['/api/slow', 'Holds the connection open for 3 seconds.'],
+      ['/api/work', 'Burns 20 ms of CPU, then waits 30 ms, like a typical request.'],
       ['/api/metrics', 'The raw numbers Prometheus collects.'],
     ];
 
@@ -697,7 +699,7 @@
     // The runner container starts k6. It only answers on the machine hosting the stack;
     // anywhere else the page offers the matching k6 command to copy instead.
     const target = location.origin === 'http://localhost' ? '' : `-e BASE_URL=${location.origin} `;
-    const LABELS = { health: 'Health', cpu: 'CPU', memory: 'Memory', slow: 'Slow' };
+    const LABELS = { health: 'Health', cpu: 'CPU', memory: 'Memory', slow: 'Slow', work: 'Work' };
     let runner = null, runnerDenied = false, runnerBusy = false, wasRunning = null;
 
     const fmtSpan = s => [s >= 60 && `${Math.floor(s / 60)} min`, (s % 60 || !s) && `${s % 60} s`].filter(Boolean).join(' ');

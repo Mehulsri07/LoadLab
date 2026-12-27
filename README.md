@@ -31,18 +31,28 @@ flowchart LR
 
 Nginx is the only container with a published port. It serves the dashboard page at `/`, proxies `/api/*` to the backend, and proxies Grafana and Prometheus under `/grafana/` and `/prometheus/`. Prometheus scrapes the backend and the host every 5 seconds.
 
-<!--
-SCREENSHOTS: uncomment this block once the images exist in docs/img/.
-Do not uncomment it with missing files, or GitHub shows broken-image icons.
+## What breaking looks like
 
-## Screenshots
+![Grafana during a stepped load test: latency stays flat, then jumps to the 5-second timeout as the backend reaches one full CPU core](docs/img/grafana-breaking-point.png)
 
-| Grafana under **high** load | Prometheus targets |
-|---|---|
-| ![Grafana dashboard during a high-intensity k6 run](docs/img/grafana-high-load.png) | ![Prometheus targets page showing all scrape jobs UP](docs/img/prometheus-targets.png) |
+One minute each at 10, 20, 30, 40 and 50 requests a second against `/api/work`, on the full Docker Compose stack. Latency stays flat until the backend runs out of CPU. Then requests pile up, hit the 5-second deadline and come back as 504s. Memory never gets near its limit.
 
-![k6 end-of-test summary](docs/img/k6-summary.png)
--->
+| Requests a second | p95, backend on its own | p95, full stack |
+|---|---|---|
+| 10 | 65 ms | 68 ms |
+| 20 | 67 ms | 66 ms |
+| 30 | 59 ms | 59 ms |
+| 40 | 57 ms | **21.8 s** |
+| 50 | **14.8 s** | **17.2 s** |
+
+Both runs were on the same laptop, one after the other, with p95 measured by k6. On its own the backend holds 40 requests a second, the same as the saved result in [`results/capacity.json`](results/capacity.json). With Nginx, Prometheus and Grafana running alongside, it gave way one step earlier. A full-stack run the day before broke at 30, and what else the laptop was doing then wasn't recorded. The limit moves with conditions, so measure it where the service will run.
+
+<details>
+<summary>Prometheus targets</summary>
+
+![Prometheus targets page with the backend and Node Exporter both up](docs/img/prometheus-targets.png)
+
+</details>
 
 ## Key features
 
@@ -98,13 +108,49 @@ All routes are reached through Nginx under `/api/`.
 
 | Route | What it does | What it stresses |
 |---|---|---|
+| `GET /api/work` | Burns `WORK_CPU_MS` of CPU, then waits `WORK_DURATION_MS`; cancelled after `WORK_TIMEOUT_MS` | A realistic mixed request; the autoscaling target |
 | `GET /api/health` | Returns `{"status":"ok"}` | Nothing; the baseline |
+| `GET /api/livez` | Liveness probe | — |
+| `GET /api/readyz` | Readiness probe; fails while the server drains on shutdown | — |
 | `GET /api/cpu` | Counts primes up to 1,000,000 by trial division | One CPU core per request |
 | `GET /api/memory` | Allocates a slice of 1,000,000 structs | Heap and garbage collector |
 | `GET /api/slow` | Sleeps for 3 seconds | Open connections and goroutines |
 | `GET /api/info` | Go version, uptime, environment | — |
 | `GET /api/status` | Probes Prometheus and Grafana from inside the Docker network | — |
 | `GET /api/metrics` | Prometheus metrics: request count and latency histogram per route | — |
+
+### Admin port (internal only)
+
+The backend also listens on `:9091` for fault switches. It is not published by Compose and must never be exposed publicly; the same paths on `:3000` return 404.
+
+| Route | What it does |
+|---|---|
+| `POST /admin/leak?mb_per_min=N` | Starts leaking N MiB of memory per minute |
+| `POST /admin/leak/stop` | Stops the leak |
+
+### Configuration
+
+| Env var | Default | Meaning |
+|---|---|---|
+| `WORK_CPU_MS` | 20 | CPU time burned per `/work` request (0–1000) |
+| `WORK_DURATION_MS` | 30 | Wait time per `/work` request (0–10000) |
+| `WORK_TIMEOUT_MS` | 5000 | `/work` deadline (100–30000) |
+| `FAULT_LATENCY_MS` | 0 | Extra latency per request, except probes, `/health` and `/metrics` (0–10000) |
+| `FAULT_ERROR_RATE` | 0 | Fraction of those requests answered with 500 (0–1) |
+| `APP_VERSION` | build version | Version reported by `/info` and metrics |
+| `SHUTDOWN_DRAIN_S` | 20 | Seconds to drain in-flight requests on SIGTERM (1–25) |
+| `STATUS_TARGETS` | Prometheus and Grafana | `name=url,...` probed by `/status` |
+
+Invalid values fall back to the default with a warning; values above the range are clamped.
+
+### Images
+
+The backend image is a static binary on distroless, running as non-root. The `:bad` image is the same code with faults baked in, for testing rollbacks:
+
+```bash
+docker build -t loadlab-backend:local --build-arg VERSION=local backend
+docker build -t loadlab-backend:bad --build-arg VERSION=bad --build-arg FAULT_LATENCY_MS=300 --build-arg FAULT_ERROR_RATE=0.1 backend
+```
 
 ## Load tests
 
@@ -204,7 +250,3 @@ docker compose down
 ```
 
 Add `-v` to also delete Grafana's stored data.
-
-## Related
-
-- [loadlab-probe](https://github.com/Mehulsri07/loadlab-probe): a small Go service that probes the app and exports availability and latency metrics for Prometheus.
